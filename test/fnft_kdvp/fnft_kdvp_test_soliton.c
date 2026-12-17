@@ -31,7 +31,12 @@
 // spectral transform" by Osborne and Bergamasco, Physica D: Nonlin. Phen.
 // 18(1-3),Jan. 1986, p. 26-46, https://doi.org/10.1016/0167-2789(86)90160-0
 
-static INT run_test(const UINT D, const REAL err_bounds[3])
+// Separate BO discretization error from errors in locating band edges.
+// Independent references for the piecewise constant signal were obtained
+// by bisection on half the trace of the product of real Schrodinger steps
+// [c,s;-w*s,c], w=E+q[i], c=cos(h*sqrt(w)), s=sin(h*sqrt(w))/sqrt(w).
+// The three target signs are +1, -1, -1. Here h is the sample spacing.
+static INT run_test(const UINT D, const REAL err_bounds[3], const REAL edges[3])
 {
     INT ret_code = SUCCESS;
 
@@ -47,7 +52,7 @@ static INT run_test(const UINT D, const REAL err_bounds[3])
     const REAL lam = al/(6*be);
 
     // Generate the signal, Eq. 52
-    COMPLEX q[D], q_shifted[D];
+    COMPLEX q[D], q_shifted[D], q_fine[2*D];
     const REAL L1 = SQRT(12*be/(al*u1));
     REAL X[2] = {0, L};
     const REAL eps_x = (X[1] - X[0])/D;
@@ -84,7 +89,12 @@ static INT run_test(const UINT D, const REAL err_bounds[3])
         goto leave_fun;
     }
 
-    REAL err = misc_rel_err_real(K, main_spec, main_spec_exact);
+    for (UINT j=0; j<K; j++) {
+        if (!(FABS(main_spec[2*j] - edges[j]) <= 1e-12)
+                || main_spec[2*j+1] != main_spec_exact[2*j+1])
+            return E_TEST_FAILED;
+    }
+    REAL err = misc_rel_err_real(2*K, main_spec, main_spec_exact);
 #ifdef DEBUG
     printf("err(main_spec) = %g, err_bounds[0] = %g\n", err, err_bounds[0]);
 #endif
@@ -108,9 +118,37 @@ static INT run_test(const UINT D, const REAL err_bounds[3])
     const REAL A = ampmodfreq[0];
     const REAL m = ampmodfreq[1];
 
-    err = FABS(A - lam*u1)/FABS(A);
+    // Check the raw amplitude against the discrete BO reference first.
+    if (!(FABS(A - 2*(edges[2] - edges[1])) <= 4e-12))
+        return E_TEST_FAILED;
+
+    // Compare with the continuous soliton after cancelling the O(h^2)
+    // term using a second grid. This extrapolation is only in the test.
+    for (UINT i=0; i<2*D; i++) {
+        const REAL x = X[0] + i*eps_x/2;
+        const REAL v = misc_sech((x-L/2)/L1);
+        q_fine[i] = lam*u1*v*v;
+    }
+    K = D;
+    M = D;
+    ret_code = fnft_kdvp(2*D, q_fine, X, E, &K, main_spec, &M, aux_spec, NULL, &opts);
+    CHECK_RETCODE(ret_code, leave_fun);
+    if (K != 3)
+        return E_TEST_FAILED;
+    ret_code = fnft_kdvp_ampmodfreq(&K, main_spec, ampmodfreq);
+    CHECK_RETCODE(ret_code, leave_fun);
+    if (K != 1)
+        return E_TEST_FAILED;
+    const REAL A_fine = ampmodfreq[0];
+    const REAL A_ext = (4*A_fine - A)/3;
+    const REAL raw_err = FABS(A - lam*u1)/FABS(A);
+    const REAL fine_err = FABS(A_fine - lam*u1)/FABS(A_fine);
+    if (!(fine_err < raw_err/3))
+        return E_TEST_FAILED;
+    err = FABS(A_ext - lam*u1)/FABS(A_ext);
 #ifdef DEBUG
-    printf("err(A) = %g, err_bounds[1] = %g\n", err, err_bounds[1]);
+    printf("err(A) = %g, err(A_fine) = %g, err(A_ext) = %g, bound = %g\n",
+        raw_err, fine_err, err, err_bounds[1]);
 #endif
     if (!(err <= err_bounds[1])) {
         ret_code = E_TEST_FAILED;
@@ -160,23 +198,28 @@ leave_fun:
 
 int main()
 {
+    const REAL edges[3][3] = {
+        {-0.02398443587475446, -0.02398436368807119, -2.315396642244623e-6},
+        {-0.02399613125290188, -0.02399605933830083, -5.765021922270347e-7},
+        {-0.02399905945718795, -0.02399898761052715, -1.421073854111376e-7}
+    };
     UINT D = 128;
     REAL err_bounds[3] = {3e-5, 6e-4, 0.0014};
-    if (run_test(D, err_bounds) != SUCCESS)
+    if (run_test(D, err_bounds, edges[0]) != SUCCESS)
         return EXIT_FAILURE;
 
     D *= 2;
     err_bounds[0] /= 4;
     err_bounds[1] = 7e-5;
     err_bounds[2] = 0.0009;
-    if (run_test(D, err_bounds) != SUCCESS)
+    if (run_test(D, err_bounds, edges[1]) != SUCCESS)
         return EXIT_FAILURE;
 
     D *= 2;
     err_bounds[0] /= 4;
     err_bounds[1] = 4e-5;
     err_bounds[2] = 0.0007;
-    if (run_test(512, err_bounds) != SUCCESS)
+    if (run_test(D, err_bounds, edges[2]) != SUCCESS)
         return EXIT_FAILURE;
 
     return EXIT_SUCCESS;

@@ -211,8 +211,15 @@ static inline INT refine_mainspec(const UINT D, COMPLEX * const q, COMPLEX const
 
         if (incr != incr) // Can't compute increment => stop
             break;
-        lambda -= incr;
-        E = CREAL(lambda*lambda);
+        // The root may be on the other side of E=0. Iterating in
+        // lambda and then squaring keeps E on the original half-axis.
+        // On a bracket spanning zero use dE/dlambda = 2*lambda.
+        if (E_left < 0.0 && E_right > 0.0)
+            E -= CREAL(2.0*lambda*incr);
+        else {
+            lambda -= incr;
+            E = CREAL(lambda*lambda);
+        }
 
         if (!(E>=E_left) || !(E<=E_right)) { // Newton's method diverges => stop
             E = E0;
@@ -252,8 +259,15 @@ static inline INT refine_auxspec(const UINT D, COMPLEX * const q, COMPLEX const 
 
         if (incr != incr) // Can't compute increment => stop
             break;
-        lambda -= incr;        
-        mu = CREAL(lambda*lambda);
+        // The root may be on the other side of E=0. Iterating in
+        // lambda and then squaring keeps E on the original half-axis.
+        // On a bracket spanning zero use dE/dlambda = 2*lambda.
+        if (E_left < 0.0 && E_right > 0.0)
+            mu -= CREAL(2.0*lambda*incr);
+        else {
+            lambda -= incr;
+            mu = CREAL(lambda*lambda);
+        }
 
         if (!(mu>=E_left) || !(mu<=E_right)) { // Newton's method seems to diverge => stop
             mu = mu0;

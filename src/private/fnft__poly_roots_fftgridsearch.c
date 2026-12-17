@@ -23,6 +23,7 @@
 #include "fnft__errwarn.h"
 #include "fnft__poly_roots_fftgridsearch.h"
 #include "fnft__poly_chirpz.h"
+#include "fnft__poly_eval.h"
 #ifdef DEBUG
 #include "fnft__misc.h" // for misc_filter
 #include <stdio.h> // for printf
@@ -75,6 +76,12 @@ INT poly_roots_fftgridsearch(const UINT deg,
         CHECK_RETCODE(ret_code, release_mem);
     }
    
+    // Bound the scale of p on the unit circle. Use it only to check a
+    // resolved minimum when the linear fit loses the slope at a multiple root.
+    REAL coeff_norm = 0.0;
+    for (j=0; j<=deg; j++)
+        coeff_norm += CABS(p[j]);
+
     // Approximate the roots
     for (i=1; i<M-1; i++) {
 
@@ -111,7 +118,7 @@ INT poly_roots_fftgridsearch(const UINT deg,
         for (j=i-1; j<i+2; j++) {
             for (k_plus_one=0; k_plus_one<3; k_plus_one++) {
 
-                if (j == 0 && k_plus_one == 1)
+                if (j == i && k_plus_one == 1)
                     continue; // Skip the center point
 
                 zi = (1 - (((REAL)k_plus_one)-1.0)*eps)*CEXP(I*(PHI[0] + j*eps));
@@ -138,8 +145,41 @@ INT poly_roots_fftgridsearch(const UINT deg,
 
             // We solve 0=y0+c(z-z0) for z.
             zr = z0 - y0/c;
-            if ( CABS(zr - z0) > eps )
-                continue; // root estimate is too far from center
+            if (CABS(zr - z0) > eps) {
+                // A flat minimum can give an unreliable linear correction.
+                // Keep the grid point only at roundoff level and only when
+                // the surrounding samples separate it from a flat plateau.
+                const REAL floor_err = 8.0*(1.0 + LOG2(deg))*EPSILON*coeff_norm;
+                if (!(CABS(y0) <= floor_err && floor_err < CABS(vals[M+i-1])
+                        && floor_err < CABS(vals[M+i+1])
+                        && floor_err < CABS(vals[i]) && floor_err < CABS(vals[2*M+i])))
+                    continue;
+                // Recheck the minimum independently of the FFT. If every
+                // root is at distance >= eps from z0, each linear factor
+                // contributes at most 1 + rho^m to the product of the
+                // m modulus ratios around z0 (roots of unity identity).
+                // Require a factor of two margin in the geometric mean.
+                // This is a numerical check, not a certified root count.
+                enum { m = 16 };
+                const REAL rho = 0.75;
+                COMPLEX samples[m+1];
+                samples[0] = z0;
+                for (j=0; j<m; j++)
+                    samples[j+1] = z0 + rho*eps*CEXP(2.0*PI*I*j/m);
+                ret_code = poly_eval(deg, p, m+1, samples);
+                CHECK_RETCODE(ret_code, release_mem);
+                REAL center = CABS(samples[0]);
+                if (!(center <= floor_err))
+                    continue;
+                if (center > 0) {
+                    REAL sum = 0;
+                    for (j=1; j<=m; j++)
+                        sum += LOG2(CABS(samples[j])) - LOG2(center);
+                    if (!(sum > deg*LOG2(1.0 + POW(rho, m)) + m))
+                        continue;
+                }
+                zr = z0;
+            }
 
         }
 

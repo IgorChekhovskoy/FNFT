@@ -58,7 +58,13 @@ boundary conditions. Discrete data use the separate `ES8` path.
 
     * Vanishing boundary conditions
         * Reflection coefficient and/or scattering coefficients (a, b1 and b2)
-        * Bound states (eigenvalues)
+        * Bound states (eigenvalues) via a polynomial eigensolver on the Dsub grid
+
+For Manakov bound states, both `FAST_EIGENVALUE` and the default
+`SUBSAMPLE_AND_REFINE` currently use this eigensolver without Newton
+refinement. A request for Manakov `NEWTON` now returns
+`FNFT_EC_NOT_YET_IMPLEMENTED`. Earlier versions silently ignored initial
+guesses. Manakov norming constants and residues are unavailable.
 
 ### Inverse Transforms
 

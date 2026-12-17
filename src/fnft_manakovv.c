@@ -159,6 +159,11 @@ INT fnft_manakovv(
 	if (opts == NULL)
 		opts = &default_opts;
 
+    // A polynomial eigensolve would ignore the supplied Newton guesses.
+    if (kappa == +1 && bound_states != NULL
+            && opts->bound_state_localization == manakovv_bsloc_NEWTON)
+        return E_NOT_YET_IMPLEMENTED(manakovv_bsloc_NEWTON, Use the polynomial eigenvalue method);
+
 	// This switch checks for incompatible bound_state_localization options
     switch (opts->discretization) {
         case manakov_discretization_2SPLIT3A:
@@ -224,10 +229,8 @@ INT fnft_manakovv(
 	CHECK_RETCODE(ret_code, leave_fun);
 
 	if (contspec != NULL){
-		ret_code = fnft_manakovv_base(D*upsampling_factor, q1_preprocessed, q2_preprocessed, T, M, NULL, XI, K_ptr,
-			bound_states, kappa, opts);
-		CHECK_RETCODE(ret_code, leave_fun);
-
+        // Compute bound states once below. An extra solve here would
+        // discard its result and overwrite the caller's capacity in K_ptr.
 		ret_code = fnft_manakovv_base(D*upsampling_factor, q1_preprocessed, q2_preprocessed, T, M, contspec, XI, K_ptr,
 			NULL, kappa, opts);
 		CHECK_RETCODE(ret_code, leave_fun);

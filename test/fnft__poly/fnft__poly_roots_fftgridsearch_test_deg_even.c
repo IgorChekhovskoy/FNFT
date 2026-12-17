@@ -86,6 +86,33 @@ release_mem:
 
 int main()
 {
+    // A flat minimum at z=1. The four nearby roots are in a single
+    // grid cell for the first offset and outside it for the second.
+    REAL arc[2] = {-0.002, 0.002};
+    COMPLEX flat[5] = {1, -4, 6, -4, 1 + 2.5e-14};
+    COMPLEX local[5];
+    UINT count = 5;
+    if (poly_roots_fftgridsearch(4, flat, &count, arc, local) != SUCCESS
+            || count != 1 || !(CABS(local[0] - 1) <= 0.001))
+        return EXIT_FAILURE;
+    flat[4] = 1 + 1e-10;
+    count = 5;
+    if (poly_roots_fftgridsearch(4, flat, &count, arc, local) != SUCCESS
+            || count != 0)
+        return EXIT_FAILURE;
+
+    // A roundoff-sized minimum can also lie outside the search radius.
+    // The roots below have distance (1.3)^(1/4)*step from z=1.
+    const REAL step = 0.00048;
+    COMPLEX ring[17];
+    arc[0] = -8*step;
+    arc[1] = 8*step;
+    flat[4] = 1.0 + 1.3*step*step*step*step;
+    count = 17;
+    if (poly_roots_fftgridsearch(4, flat, &count, arc, ring) != SUCCESS
+            || count != 0)
+        return EXIT_FAILURE;
+
     UINT M = 128;
     INT ret_code;
     REAL eb1 = 0.0014; 

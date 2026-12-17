@@ -55,14 +55,16 @@ typedef enum {
  * Enum that specifies how the bound states are localized. Used in
  * \link fnft_manakovv_opts_t \endlink. \n \n
  * @ingroup data_types
- *  fnft_nsev_bsloc_FAST_EIGENVALUE: A root finding routine due to Aurentz et al. (see
+ *  fnft_manakovv_bsloc_FAST_EIGENVALUE: A root finding routine due to Aurentz et al. (see
  *  https://arxiv.org/abs/1611.02435 and https://github.com/eiscor/eiscor)
  *  with \f$ O(D^2) \f$ complexity is used to detect the roots of
  *  \f$ a(\lambda) \f$. (Note: FNFT incorporates a development version of this
  *  routine as no release was available yet.) This method is relatively slow,
  *  but very reliable. \n \n
- *  fnft_nsev_bsloc_NEWTON: NOT YET IMPLEMENTED.
- *  fnft_nsev_bsloc_SUBSAMPLE_AND_REFINE: NOT YET IMPLEMENTED.
+ *  fnft_manakovv_bsloc_NEWTON: returns FNFT_EC_NOT_YET_IMPLEMENTED
+ *  when bound states are requested for a focusing signal.\n
+ *  fnft_manakovv_bsloc_SUBSAMPLE_AND_REFINE: currently uses the same
+ *  polynomial eigensolver on the Dsub grid, without Newton refinement.
  */
 typedef enum {
     fnft_manakovv_bsloc_FAST_EIGENVALUE,
@@ -129,9 +131,7 @@ typedef enum {
  *   \link fnft_manakovv_bsloc_t \endlink for details.
  *
  * @var fnft_manakovv_opts_t::niter
- *  Number of Newton iterations to be carried out when either the
- *  fnft_manakovv_bsloc_NEWTON or the fnft_manakovv_bsloc_SUBSAMPLE_AND_REFINE method
- *  is used.
+ *  Reserved for Newton refinement. Currently unused.
  *
  * @var fnft_manakovv_opts_t::discspec_type
  *  Controls how \link fnft_manakovv \endlink fills the array
@@ -289,21 +289,13 @@ FNFT_UINT fnft_manakovv_max_K(const FNFT_UINT D, fnft_manakovv_opts_t const* con
  *  bound states as possible are returned instead. Note that in order to skip_
  *  the computation of the bound states completely, it is not sufficient to pass
  *  *K_ptr==0. Instead, one needs to pass bound_states==NULL.
- * @param[in,out] bound_states Array. Upon entry, only if the option
- *  `bound_state_localization=fnft_manakovvv_bsloc_NEWTON` is passed, this array should
- *  contain initial guesses for the bound states. Otherwise the input values are
- *  ignored. Upon return, the routine has stored the detected
+ * @param[out] bound_states Array. On success, the routine stores the detected
  *  bound states (aka eigenvalues) in the first *K_ptr entries of this array.
  *  If NULL is passed instead, the discrete spectrum will not be computed.
  *  Has to be preallocated by the user. The user can choose an arbitrary
  *  length. Typically, D is a good choice.
- * @param[out] normconsts_or_residues Array of the same length as bound_states. Upon
- *  return, the routine has stored the residues (aka spectral amplitudes)
- *  \f$\rho_k = b_k\big/ \frac{da(\lambda_k)}{d\lambda}\f$ in the
- *  first *K_ptr entries of this array. By passing a proper opts, it is also
- *  possible to store the norming constants (the '\f$ b_k \f$') or both. Has to
- *  be pre-allocated by the user. If NULL is passed instead, the residues
- *  will not be computed.
+ * @param[out] normconsts_or_residues Reserved for future use. The current
+ *  polynomial solver does not compute Manakov norming constants or residues.
  * @param[in] kappa =+1 for the focusing Manakov equation,
  *  =-1 for the defocusing one.
  * @param[in] opts Pointer to a \link fnft_manakovv_opts_t \endlink object. The object
