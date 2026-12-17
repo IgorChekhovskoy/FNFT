@@ -60,10 +60,9 @@
  * 448, 110764 (2022).\n
  * `fnft__akns_discretization_ES8` is the slow eighth-order exponential scheme
  * from S. Medvedev, I. Chekhovskoy, I. Vaseva and M. Fedoruk,
- * <a href="https://doi.org/10.48550/arXiv.2608.11892">&quot;Fast Eighth-Order
- * Padé Schemes Based on Chebyshev Polynomials for the Direct
- * Zakharov-Shabat Problem,&quot;</a> arXiv:2608.11892v1 [math.NA], preprint
- * (2026).\n
+ * <a href="https://doi.org/10.1364/OL.614226">&quot;Fast eighth-order Padé
+ * schemes based on Chebyshev polynomials for the direct Zakharov-Shabat
+ * problem,&quot;</a> Optics Letters 51(21), 5978-5981 (2026).\n
  * `fnft__akns_discretization_FES8_PADE` denotes its Padé family with degrees
  * 3--7. The local numerator and denominator degrees are
  * 10 times the Padé degree. The degree-3 method has order six; degrees 4--7

@@ -210,7 +210,7 @@ typedef struct {
     FNFT_COMPLEX sixth;
 } fnft__akns_es8_stencil_t;
 
-/* Seven-point central differences from Table 1 of arXiv:2608.11892v1.
+/* Seven-point central differences for ES8 (https://doi.org/10.1364/OL.614226).
  * Missing samples at the signal boundary are supplied as zero by the caller.
  * As in the paper, every result includes one factor eps_t and derivatives are
  * with respect to the dimensionless grid index. */
@@ -283,7 +283,7 @@ static inline void fnft__akns_es8_set_pauli_coefficient(
 }
 
 /* Coefficients of the degree-five matrix polynomial Z(eps_t*lambda),
- * Eqs. 51--60 of arXiv:2608.11892v1. q[0] and r[0] are eps_t times the
+ * see https://doi.org/10.1364/OL.614226. q[0] and r[0] are eps_t times the
  * potentials; the remaining entries are the scaled differences above. */
 static inline void fnft__akns_es8_z_coefficients(
         FNFT_COMPLEX const qv[7], FNFT_COMPLEX const rv[7],
@@ -354,7 +354,7 @@ static inline void fnft__akns_es8_z_coefficients(
  * coeff therefore has 4*(order-2) entries. q and r use the common
  * scaled representation produced by fnft__akns_es_stencil.
  * ES6 uses Eqs. 65--67 of https://doi.org/10.1016/j.jcp.2021.110764;
- * ES8 uses Eqs. 51--60 of arXiv:2608.11892v1. */
+ * for ES8 see https://doi.org/10.1364/OL.614226. */
 static inline void fnft__akns_es_z_coefficients(
         FNFT_UINT const order, FNFT_COMPLEX const * const q,
         FNFT_COMPLEX const * const r, FNFT_COMPLEX * const coeff)

@@ -1,8 +1,31 @@
 # FNFT: Fast Nonlinear Fourier Transforms
 
-[![Version](https://img.shields.io/github/v/release/FastNFT/FNFT)](https://github.com/FastNFT/FNFT/releases) [![Documentation](https://img.shields.io/badge/-documentation-informational)](https://fastnft.github.io/FNFT/) [![DOI](http://joss.theoj.org/papers/10.21105/joss.00597/status.svg)](https://doi.org/10.21105/joss.00597) 
+Upstream FNFT · [![Version](https://img.shields.io/github/v/release/FastNFT/FNFT)](https://github.com/FastNFT/FNFT/releases) [![Documentation](https://img.shields.io/badge/-documentation-informational)](https://fastnft.github.io/FNFT/) [![DOI](http://joss.theoj.org/papers/10.21105/joss.00597/status.svg)](https://doi.org/10.21105/joss.00597) 
 
-FNFT is a software library for the numerical computation of (inverse) nonlinear Fourier transforms, which are also known as (inverse) scattering transforms. The focus of the library is on fast algorithms, but it also contains non-fast methods. FNFT is written in C and comes with a MATLAB interface. A [Python interface](https://github.com/xmhk/FNFTpy) is available separately.
+FNFT is a software library for the numerical computation of (inverse) nonlinear Fourier transforms, which are also known as (inverse) scattering transforms. The focus of the library is on fast algorithms, but it also contains non-fast methods. FNFT is written in C and comes with a MATLAB interface. A [Python interface](https://github.com/IgorChekhovskoy/FNFTpy) is available separately.
+
+This fork distributes the high-order schemes below on `main`. Work in
+progress goes to `dev`. See [installation instructions](INSTALL.md) and
+[Python examples](https://github.com/IgorChekhovskoy/FNFTpy#high-order-nse-discretizations).
+For a paper release, use the same release tag in both repositories.
+
+## High-order schemes for the direct Zakharov–Shabat problem
+
+| Scheme | Method and publication |
+| --- | --- |
+| `CT4` | Conservative fourth-order scheme, [Optics Letters (2019)](https://doi.org/10.1364/OL.44.002264) |
+| `ES4`, `TES4` | Exponential fourth-order schemes, [Optics Express (2020)](https://doi.org/10.1364/OE.377140) |
+| `FTES4_4A`, `FTES4_4B` | [TES4 corrections](https://doi.org/10.1364/OE.377140) combined with [fourth-order splitting](https://doi.org/10.1109/ICASSP.2018.8461708). The two variants interchange the factors in the central splitting. |
+| `FTES4SB` (alias `FTES4_suzuki`) | Conservative Suzuki factorization, [Optics Letters (2020)](https://doi.org/10.1364/OL.387436) |
+| `ES6`, `FES4_PADE`, `FES6_PADE` | Sixth-order exponential scheme and fast diagonal Padé schemes, [Journal of Computational Physics (2022)](https://doi.org/10.1016/j.jcp.2021.110764) |
+| `ES8`, `FES8_PADE` | Eighth-order exponential scheme and fast Padé schemes, including the Chebyshev representation, [Optics Letters (2026)](https://doi.org/10.1364/OL.614226) |
+
+For the Chebyshev method, use `nsev` with `FES8_PADE`, set
+`pade_representation` to `CHEBYSHEV_JOUKOWSKI`, and leave `pade_h=0`.
+**Choose `pade_degree=4` for eighth order.** Degrees 5–7 also give eighth
+order. The default degree 3 gives sixth order. This representation applies
+to the continuous spectrum on a finite real interval with vanishing
+boundary conditions. Discrete data use the separate `ES8` path.
 
 ## Currently Implemented Cases
 
@@ -45,7 +68,7 @@ FNFT is a software library for the numerical computation of (inverse) nonlinear 
       * Inversion of reflection coefficients, b-scattering coefficients or the inverse Fourier transform of the b-coefficient
       * Bound states (eigenvalues) can be added with arbitrary norming constants/residuals
 
-## Mailing List
+## Upstream mailing list
 
 Please join the FNFT mailing list if you want to be notified about new releases of FNFT. You can subscribe either using the [web interface](https://listserv.tudelft.nl/mailman/listinfo/fnft-announcements), or by sending an email with the subject "subscribe" to <fnft-announcements-request@lists.tudelft.nl>.
 
@@ -70,7 +93,7 @@ If you use FNFT for your academic work, please cite the accompanying [software p
 
 ## Installation
 
-Please follow the instructions in the file [INSTALL.md](INSTALL.md).
+See [INSTALL.md](INSTALL.md) for build options and dependencies.
 
 ## Getting started
 
@@ -94,7 +117,7 @@ evaluation. Bound states, norming constants and residues requested with
 and `SUBSAMPLE_AND_REFINE` are supported; direct `FAST_EIGENVALUE`
 localization is not.
 
-## Community Guidelines
+## Contributing to upstream FNFT
 
 Please use the [issue tracker](https://github.com/FastNFT/FNFT/issues) to report any problems with the software. If you want to contribute to the development of FNFT, please [email](mailto:s.wahls##at##tudelft.nl) Sander Wahls.
 
@@ -145,7 +168,7 @@ The algorithms in FNFT utilize ideas from the following references. More informa
 - S. Medvedev, I. Vaseva, I. Chekhovskoy and M. Fedoruk, ["Exponential fourth order schemes for direct Zakharov-Shabat problem"](https://doi.org/10.1364/OE.377140), Optics Express, vol. 28, pp. 20--39, 2020.
 - S. Medvedev, I. Chekhovskoy, I. Vaseva and M. Fedoruk, ["Conservative multi-exponential scheme for solving the direct Zakharov–Shabat scattering problem"](https://doi.org/10.1364/OL.387436), Optics Letters, vol. 45, no. 7, pp. 2082--2085, 2020.
 - S. Medvedev, I. Chekhovskoy, I. Vaseva and M. Fedoruk, ["Fast sixth-order algorithm based on the generalized Cayley transform for the Zakharov-Shabat system associated with nonlinear Schrodinger equation"](https://doi.org/10.1016/j.jcp.2021.110764), Journal of Computational Physics, vol. 448, 110764, 2022.
-- S. Medvedev, I. Chekhovskoy, I. Vaseva and M. Fedoruk, ["Fast Eighth-Order Padé Schemes Based on Chebyshev Polynomials for the Direct Zakharov-Shabat Problem"](https://doi.org/10.48550/arXiv.2608.11892), arXiv:2608.11892v1 [math.NA], preprint, 2026.
+- S. Medvedev, I. Chekhovskoy, I. Vaseva and M. Fedoruk, [Fast eighth-order Padé schemes based on Chebyshev polynomials for the direct Zakharov–Shabat problem](https://doi.org/10.1364/OL.614226), *Optics Letters* **51**(21), 5978–5981 (2026).
 - J. Mertsching, ["Quasiperiodie Solutions of the Nonlinear Schroedinger Equation"](https://doi.org/10.1002/prop.2190350704), Fortschritte der Physik, vol. 35, pp. 519--536, 1987.
 - L. de Vries, ["Fast Numerical Nonlinear Fourier Transform Algorithms for the Manakov Equation"](http://resolver.tudelft.nl/uuid:0276e693-3408-4472-9749-b754c2114183"), Master thesis, TU Delft, 2021.
 - A. R. Osborne and L. Bergamasco, ["The solitons of Zabusky and Kruskal revisited: Perspective in terms of the periodic spectral transform"](https://doi.org/10.1016/0167-2789(86)90160-0), Physica D, vol. 18, pp. 26--46, 1986.

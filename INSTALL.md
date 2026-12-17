@@ -26,7 +26,7 @@ First, install the missing tools by running the command
 in a terminal. Then, extract the source code of FNFT into a directory and change into that directory. To install (for example) in `~/FNFT`, run the commands
 
     cd ~
-    git clone https://github.com/FastNFT/FNFT.git
+    git clone https://github.com/IgorChekhovskoy/FNFT.git
 
 We are now ready to build FNFT:
 
@@ -101,7 +101,7 @@ in the PowerShell to install Scoop. Then, run the commands
 in the PowerShell to install the required tools. Change (for example) to your home directory,
 download FNFT, and change into the new dir:
 
-    git clone https://github.com/FastNFT/FNFT.git
+    git clone https://github.com/IgorChekhovskoy/FNFT.git
     cd FNFT
 
 Create a build directory and run cmake there
@@ -135,7 +135,7 @@ Then, run the commands
 Now, download the library in (for example) your home directory by running the command
 
     cd ~
-    git clone https://github.com/FastNFT/FNFT.git
+    git clone https://github.com/IgorChekhovskoy/FNFT.git
 
 in the terminal. Finally, change into the directory and build using the commands
 

@@ -59,10 +59,9 @@
  * 448, 110764 (2022).\n
  * `fnft_nse_discretization_ES8` is the slow eighth-order exponential scheme
  * from S. Medvedev, I. Chekhovskoy, I. Vaseva and M. Fedoruk,
- * <a href="https://doi.org/10.48550/arXiv.2608.11892">&quot;Fast Eighth-Order
- * Padé Schemes Based on Chebyshev Polynomials for the Direct
- * Zakharov-Shabat Problem,&quot;</a> arXiv:2608.11892v1 [math.NA], preprint
- * (2026).\n
+ * <a href="https://doi.org/10.1364/OL.614226">&quot;Fast eighth-order Padé
+ * schemes based on Chebyshev polynomials for the direct Zakharov-Shabat
+ * problem,&quot;</a> Optics Letters 51(21), 5978-5981 (2026).\n
  * All above discretizations only support Newton method based bound states
  * localization (see fnft_nsev_bsloc_NEWTON of type \link fnft_nsev_bsloc_t \endlink) in \link fnft_nsev \endlink. \n 
  * The exponential spliting schemes, defined in
@@ -103,12 +102,10 @@
  * `fnft_nse_discretization_FES8_PADE` is the Padé family based on
  * the eighth-order exponential scheme from S. Medvedev, I. Chekhovskoy,
  * I. Vaseva and M. Fedoruk,
- * <a href="https://doi.org/10.48550/arXiv.2608.11892">&quot;Fast Eighth-Order
- * Padé Schemes Based on Chebyshev Polynomials for the Direct Zakharov-Shabat
- * Problem,&quot;</a> arXiv:2608.11892v1 [math.NA], preprint (2026). The article
- * reports continuous-spectrum experiments for Padé degrees 3--6 and finds
- * the direct Cayley variants less accurate than the slow and Chebyshev-based
- * variants. The representation is selected in \link fnft_nsev_opts_t
+ * <a href="https://doi.org/10.1364/OL.614226">&quot;Fast eighth-order Padé
+ * schemes based on Chebyshev polynomials for the direct Zakharov-Shabat
+ * problem,&quot;</a> Optics Letters 51(21), 5978-5981 (2026).
+ * The representation is selected in \link fnft_nsev_opts_t
  * \endlink. Padé degrees 3--7 and discrete spectral data are supported;
  * degree 7 follows from the same general diagonal Padé construction. Discrete
  * spectral data are computed by ES8 after NEWTON localization or after initial
